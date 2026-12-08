@@ -54,5 +54,14 @@
   "needStart": "« {{name}} » est arrêtée. Pour lire son wsl.conf, elle doit démarrer.",
   "startRead": "Démarrer et lire",
   "backupNote": "Une sauvegarde horodatée de l'ancien fichier est créée à côté.",
-  "restart": "Enregistré. Redémarrage requis : lance « Tout arrêter » (wsl --shutdown) puis relance les distributions pour appliquer."
+  "restart": "Enregistré. Redémarrage requis : lance « Tout arrêter » (wsl --shutdown) puis relance les distributions pour appliquer.",
+  "shell": {
+    "label": "PowerShell des terminaux",
+    "auto": "Auto (PowerShell 7 si présent)",
+    "pwsh": "PowerShell 7 (pwsh)",
+    "windows": "Windows PowerShell 5.1",
+    "found": "PowerShell 7 trouvé : {{path}}.",
+    "missing": "PowerShell 7 introuvable.",
+    "using": "Lancé : {{path}}. S'applique aux nouveaux terminaux."
+  }
 }

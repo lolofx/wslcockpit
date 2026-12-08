@@ -54,5 +54,14 @@
   "needStart": "\"{{name}}\" is stopped. To read its wsl.conf, it has to start.",
   "startRead": "Start and read",
   "backupNote": "A timestamped backup of the old file is created next to it.",
-  "restart": "Saved. Restart required: run \"Stop all\" (wsl --shutdown) then restart the distributions to apply."
+  "restart": "Saved. Restart required: run \"Stop all\" (wsl --shutdown) then restart the distributions to apply.",
+  "shell": {
+    "label": "Terminal PowerShell",
+    "auto": "Auto (PowerShell 7 if installed)",
+    "pwsh": "PowerShell 7 (pwsh)",
+    "windows": "Windows PowerShell 5.1",
+    "found": "PowerShell 7 found: {{path}}.",
+    "missing": "PowerShell 7 not found.",
+    "using": "Launched: {{path}}. Applies to new terminals."
+  }
 }

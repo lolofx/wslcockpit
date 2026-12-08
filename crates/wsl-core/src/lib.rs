@@ -14,6 +14,7 @@ pub mod ops;
 pub mod parse_list;
 pub mod parse_lxss;
 pub mod parse_version;
+pub mod shell;
 pub mod version_check;
 
 pub use config_edit::{apply_values, read_values, DISTRO_FIELDS, GLOBAL_FIELDS};
@@ -33,6 +34,7 @@ pub use git::{
     STATUS_ARGS,
 };
 pub use ini::Ini;
+pub use shell::{find_pwsh, resolve_shell, ShellPref};
 pub use monitor::{cpu_percent, parse_df, parse_vm_sample, VmSample, VM_SCRIPT};
 pub use online::{custom_install_supported, install_args, parse_online, OnlineDistro};
 pub use ops::{
