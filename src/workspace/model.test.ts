@@ -291,3 +291,12 @@ test('undockTo : du dock vers une place précise', () => {
   assert.equal(m.dock?.length ?? 0, 0)
   assert.equal(undockTo(l, 'nope', { kind: 'new-stack', at: 0 }), l)
 })
+
+import { terminalFontFamily } from './terminals.ts'
+test('police du terminal : choix utilisateur en premier, polices Nerd Font, repli monospace', () => {
+  const d = terminalFontFamily()
+  assert.ok(d.startsWith("'CaskaydiaCove Nerd Font Mono'"))
+  assert.ok(d.endsWith("'Consolas', monospace"))
+  const c = terminalFontFamily("  My 'Font'  ")
+  assert.ok(c.startsWith("'My Font', 'CaskaydiaCove"))
+})

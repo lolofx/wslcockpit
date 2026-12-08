@@ -88,11 +88,19 @@
     }
   }
 
-  type ShellInfo = { setting: string; pwsh: string | null; effective: string }
+  type ShellInfo = { setting: string; pwsh: string | null; effective: string; font: string }
   let shell = $state<ShellInfo | null>(null)
   async function setShell(v: string) {
     try {
       shell = await invoke<ShellInfo>('shell_set', { setting: v })
+    } catch (e) {
+      baseMsg = String(e)
+    }
+  }
+
+  async function setFont(v: string) {
+    try {
+      shell = await invoke<ShellInfo>('terminal_font_set', { font: v })
     } catch (e) {
       baseMsg = String(e)
     }
@@ -139,6 +147,11 @@
           {shell.pwsh ? t('config.shell.found', { path: shell.pwsh }) : t('config.shell.missing')}
           {t('config.shell.using', { path: shell.effective })}
         </span>
+      </div>
+      <div class="row">
+        <span>{t('config.font.label')}</span>
+        <input value={shell.font} placeholder="CaskaydiaCove Nerd Font Mono" onchange={(e) => setFont(e.currentTarget.value)} />
+        <span class="muted">{t('config.font.hint')}</span>
       </div>
     {/if}
     <div class="row">

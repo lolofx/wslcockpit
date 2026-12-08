@@ -163,6 +163,8 @@ struct ShellInfo {
     pwsh: Option<String>,
     /// Programme réellement lancé dans les terminaux PowerShell.
     effective: String,
+    /// Police des terminaux choisie (vide = liste par défaut avec polices Nerd Font).
+    font: String,
 }
 
 fn shell_info_now() -> ShellInfo {
@@ -171,6 +173,10 @@ fn shell_info_now() -> ShellInfo {
     ShellInfo {
         setting: pref.as_str().into(),
         effective: wsl_core::resolve_shell(pref, pwsh.as_deref()),
+        font: settings::load_file("app.json")
+            .get("terminal_font")
+            .cloned()
+            .unwrap_or_default(),
         pwsh,
     }
 }
@@ -187,6 +193,20 @@ fn shell_set(setting: String) -> Result<ShellInfo, String> {
     }
     let mut a = settings::load_file("app.json");
     a.insert("powershell".into(), setting);
+    settings::save_file("app.json", &a)?;
+    Ok(shell_info_now())
+}
+
+/// Police des terminaux (vide = défaut). Enregistrée dans app.json.
+#[tauri::command]
+fn terminal_font_set(font: String) -> Result<ShellInfo, String> {
+    let font = font.trim().replace(['\'', '"', ';', '{', '}', '\\'], "");
+    let mut a = settings::load_file("app.json");
+    if font.is_empty() {
+        a.remove("terminal_font");
+    } else {
+        a.insert("terminal_font".into(), font);
+    }
     settings::save_file("app.json", &a)?;
     Ok(shell_info_now())
 }
@@ -833,6 +853,7 @@ fn main() {
             pty_open,
             shell_info,
             shell_set,
+            terminal_font_set,
             pty_write,
             pty_resize,
             pty_close,

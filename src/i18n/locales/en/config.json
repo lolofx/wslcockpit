@@ -63,5 +63,9 @@
     "found": "PowerShell 7 found: {{path}}.",
     "missing": "PowerShell 7 not found.",
     "using": "Launched: {{path}}. Applies to new terminals."
+  },
+  "font": {
+    "label": "Terminal font",
+    "hint": "For Oh My Posh icons, install a Nerd Font (e.g. CaskaydiaCove Nerd Font) and enter its name. Empty = common Nerd Fonts picked up automatically. Applies to new terminals."
   }
 }

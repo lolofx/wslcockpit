@@ -63,5 +63,9 @@
     "found": "PowerShell 7 trouvé : {{path}}.",
     "missing": "PowerShell 7 introuvable.",
     "using": "Lancé : {{path}}. S'applique aux nouveaux terminaux."
+  },
+  "font": {
+    "label": "Police des terminaux",
+    "hint": "Pour les icônes d'Oh My Posh, installe une police Nerd Font (ex. CaskaydiaCove Nerd Font) puis saisis son nom. Vide = polices Nerd Font courantes détectées. S'applique aux nouveaux terminaux."
   }
 }
