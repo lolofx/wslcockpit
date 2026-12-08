@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '../i18n/index.svelte'
   // Fenêtre d'un bloc détaché. À sa fermeture (croix ou « Rattacher »), le bloc retourne dans la fenêtre principale.
   import { onMount } from 'svelte'
   import { emit } from '@tauri-apps/api/event'
@@ -8,14 +9,14 @@
   import type { Block } from '../workspace/model'
   import Button from '../ui/Button.svelte'
 
-  let { distro, block: initial }: { distro: string; block: Block } = $props()
+  let { distro, space = distro, block: initial }: { distro: string; space?: string; block: Block } = $props()
   let block = $state<Block>(initial)
 
   onMount(() => {
     const stop = startApp(true)
     const win = getCurrentWindow()
     const un = win.onCloseRequested(() => {
-      void emit('block-reattach', { distro, block: $state.snapshot(block) })
+      void emit('block-reattach', { distro: space, block: $state.snapshot(block) })
     })
     return () => {
       stop()
@@ -29,7 +30,7 @@
 <div class="float">
   <header>
     <span>{d?.label ?? block.type} · {distro}</span>
-    <Button onclick={() => getCurrentWindow().close()}>Rattacher</Button>
+    <Button onclick={() => getCurrentWindow().close()}>{t('shell.float.reattach')}</Button>
   </header>
   <div class="body">
     {#if d}

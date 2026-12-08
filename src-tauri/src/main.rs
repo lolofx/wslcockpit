@@ -2,6 +2,7 @@
 
 mod autostart;
 mod ops;
+mod project;
 mod pty;
 mod settings;
 mod tray;
@@ -135,6 +136,11 @@ fn allowed_program(p: &str) -> bool {
     )
 }
 
+/// Variables que le front peut injecter : le suivi du dossier courant (OSC 7) et la commande d'un lanceur.
+fn allowed_env(name: &str) -> bool {
+    matches!(name, "PROMPT_COMMAND" | "WSLC_CMD")
+}
+
 #[tauri::command]
 #[allow(clippy::too_many_arguments)]
 fn pty_open(
@@ -146,9 +152,14 @@ fn pty_open(
     cwd: Option<String>,
     cols: u16,
     rows: u16,
+    env: Option<Vec<(String, String)>>,
 ) -> Result<PtyOpened, String> {
     if !allowed_program(&program) {
         return Err(format!("Programme non autorisé : {program}"));
+    }
+    let env = env.unwrap_or_default();
+    if let Some((k, _)) = env.iter().find(|(k, _)| !allowed_env(k)) {
+        return Err(format!("Variable non autorisée : {k}"));
     }
     let sink: pty::Sink = std::sync::Arc::new(move |ev| match ev {
         pty::Event::Data { id, bytes, end } => {
@@ -168,6 +179,7 @@ fn pty_open(
             cwd,
             cols,
             rows,
+            env,
         },
         sink,
     )?;
@@ -219,7 +231,7 @@ fn layouts_save(doc: serde_json::Value) -> Result<(), String> {
 }
 
 /// Réglages JSON structurés (icônes, lanceurs...) : liste blanche de fichiers, écriture atomique.
-const STORES: [&str; 1] = ["icons.json"];
+const STORES: [&str; 2] = ["icons.json", "launchers.json"];
 
 fn store_name(file: &str) -> Result<&str, String> {
     STORES
@@ -248,6 +260,42 @@ fn store_save(file: String, doc: serde_json::Value) -> Result<(), String> {
     let json = serde_json::to_string_pretty(&doc).map_err(|e| e.to_string())?;
     std::fs::write(&tmp, json).map_err(|e| format!("Écriture des réglages impossible : {e}"))?;
     std::fs::rename(&tmp, &p).map_err(|e| format!("Écriture des réglages impossible : {e}"))
+}
+
+/// Outils présents dans la distro (shell de connexion interactif : PATH de nvm, ~/.local/bin...).
+/// Les noms sont validés (lettres, chiffres, - et _) avant d'être substitués dans `command -v`.
+#[tauri::command]
+fn detect_tools(distro: String, names: Vec<String>) -> Vec<String> {
+    names
+        .into_iter()
+        .filter(|n| {
+            !n.is_empty()
+                && n.len() < 40
+                && n.chars()
+                    .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
+        })
+        .filter(|n| {
+            let mut cmd = std::process::Command::new("wsl.exe");
+            cmd.args([
+                "-d",
+                &distro,
+                "-e",
+                "sh",
+                "-c",
+                "exec $SHELL -lic \"command -v $0\" >/dev/null 2>&1",
+                n,
+            ]);
+            #[cfg(windows)]
+            {
+                use std::os::windows::process::CommandExt;
+                cmd.creation_flags(0x0800_0000);
+            }
+            cmd.stdin(std::process::Stdio::null())
+                .status()
+                .map(|s| s.success())
+                .unwrap_or(false)
+        })
+        .collect()
 }
 
 #[tauri::command]
@@ -440,6 +488,27 @@ fn open_url(url: String) -> Result<(), String> {
         .map_err(|e| e.to_string())
 }
 
+/// Ouvre une adresse web dans le navigateur du système (http ou https seulement, sans espace ni caractère de contrôle).
+fn is_web_url(u: &str) -> bool {
+    (u.starts_with("https://") || u.starts_with("http://"))
+        && u.len() < 2048
+        && !u
+            .chars()
+            .any(|c| c.is_control() || c.is_whitespace() || c == '"')
+}
+
+#[tauri::command]
+fn open_external(url: String) -> Result<(), String> {
+    if !is_web_url(&url) {
+        return Err("Lien refusé.".into());
+    }
+    std::process::Command::new("rundll32.exe")
+        .args(["url.dll,FileProtocolHandler", &url])
+        .spawn()
+        .map(|_| ())
+        .map_err(|e| e.to_string())
+}
+
 #[tauri::command]
 fn autostart_get() -> bool {
     autostart::is_enabled()
@@ -574,6 +643,31 @@ fn op_set_default_base(path: String) -> Result<String, String> {
     Ok(op_default_base())
 }
 
+/// Langue de l'interface enregistrée (app.json, clé `language`) ; vide = suivre le système.
+#[tauri::command]
+fn app_language() -> String {
+    settings::load_file("app.json")
+        .get("language")
+        .cloned()
+        .unwrap_or_default()
+}
+
+#[tauri::command]
+fn app_set_language(lang: String) -> Result<(), String> {
+    if lang != "fr" && lang != "en" {
+        return Err(format!("langue inconnue : {lang}"));
+    }
+    let mut a = settings::load_file("app.json");
+    a.insert("language".into(), lang);
+    settings::save_file("app.json", &a)
+}
+
+/// Libellés du menu du tray, traduits par le front.
+#[tauri::command]
+fn tray_labels(app: tauri::AppHandle, open: String, quit: String) -> Result<(), String> {
+    tray::set_labels(&app, &open, &quit)
+}
+
 #[tauri::command]
 fn op_status(st: State<ops::OpState>) -> ops::Status {
     st.status()
@@ -680,7 +774,13 @@ fn main() {
             pty_resize,
             pty_close,
             layouts_load,
+            project::project_parse,
+            project::git_status,
+            project::git_diff,
+            project::fs_list,
+            project::fs_read,
             store_load,
+            detect_tools,
             store_save,
             layouts_save,
             aliases,
@@ -693,6 +793,7 @@ fn main() {
             monitor,
             check_update,
             open_url,
+            open_external,
             read_wslconfig,
             write_wslconfig,
             read_distro_conf,
@@ -701,6 +802,9 @@ fn main() {
             config_save,
             op_default_base,
             op_set_default_base,
+            app_language,
+            app_set_language,
+            tray_labels,
             op_status,
             op_cancel,
             op_export,
@@ -728,6 +832,24 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn adresses_web_autorisees() {
+        assert!(
+            is_web_url("https://localhost:17000/login?t=abc")
+                && is_web_url("http://127.0.0.1:5000")
+        );
+        assert!(
+            !is_web_url("file:///C:/Windows")
+                && !is_web_url("javascript:alert(1)")
+                && !is_web_url("ftp://x")
+        );
+        assert!(
+            !is_web_url("https://a.b/x y")
+                && !is_web_url("https://a.b/\"x")
+                && !is_web_url("https://a.b/\nx")
+        );
+    }
 
     #[test]
     fn programmes_autorises() {
