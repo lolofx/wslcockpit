@@ -91,3 +91,23 @@ export function terminalSpec(distro: string, props: TerminalProps, profileText =
 export function psQuote(s: string): string {
   return `'${s.replace(/'/g, "''")}'`
 }
+
+// Police du terminal : celle de l'utilisateur d'abord, puis des polices Nerd Font courantes (glyphes Oh My Posh /
+// powerline), puis les polices Windows sans ces glyphes. Une police absente est simplement ignorée par le navigateur.
+export const NERD_FONTS = [
+  'CaskaydiaCove Nerd Font Mono',
+  'CaskaydiaCove NF Mono',
+  'CaskaydiaMono Nerd Font',
+  'MesloLGS NF',
+  'MesloLGM Nerd Font Mono',
+  'JetBrainsMono Nerd Font Mono',
+  'FiraCode Nerd Font Mono',
+  'Hack Nerd Font Mono',
+  'Cascadia Code PL',
+  'Cascadia Mono PL',
+]
+export function terminalFontFamily(custom?: string): string {
+  const own = (custom ?? '').trim()
+  const names = [...(own ? [own] : []), ...NERD_FONTS, 'Cascadia Mono', 'Consolas']
+  return names.map((n) => `'${n.replace(/'/g, '')}'`).join(', ') + ', monospace'
+}

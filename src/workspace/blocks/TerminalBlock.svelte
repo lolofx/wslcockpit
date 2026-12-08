@@ -7,7 +7,7 @@
   import { WebLinksAddon } from '@xterm/addon-web-links'
   import '@xterm/xterm/css/xterm.css'
   import type { BlockContext } from '../registry'
-  import { terminalSpec, parseOsc7, parseOsc9, type TerminalProps } from '../terminals'
+  import { terminalSpec, terminalFontFamily, parseOsc7, parseOsc9, type TerminalProps } from '../terminals'
   import Button from '../../ui/Button.svelte'
   import { t, bm } from '../../i18n/index.svelte'
 
@@ -74,7 +74,8 @@
   }
 
   onMount(() => {
-    term = new Terminal({ fontFamily: "'Cascadia Mono', Consolas, monospace", fontSize: 13, cursorBlink: true, scrollback: 5000, theme: theme() })
+    term = new Terminal({ fontFamily: terminalFontFamily(), fontSize: 13, cursorBlink: true, scrollback: 5000, theme: theme() })
+    void invoke<{ font: string }>('shell_info').then((i) => { if (i.font && term) term.options.fontFamily = terminalFontFamily(i.font) })
     fit = new FitAddon()
     term.loadAddon(fit)
     // URL affichées par un outil (ex. aspire run) : Ctrl+clic ouvre le navigateur du système.
