@@ -79,7 +79,10 @@ mod tests {
 
     #[test]
     fn path_wins_over_program_files() {
-        let f = has(&["D:\\tools\\pwsh.exe", "C:\\Program Files\\PowerShell\\7\\pwsh.exe"]);
+        let f = has(&[
+            "D:\\tools\\pwsh.exe",
+            "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+        ]);
         let r = find_pwsh("C:\\Windows;D:\\tools\\", &[PF.into()], &f);
         assert_eq!(r.as_deref(), Some("D:\\tools\\pwsh.exe"));
     }
@@ -88,15 +91,27 @@ mod tests {
     fn falls_back_to_program_files() {
         let f = has(&["C:\\Program Files\\PowerShell\\7\\pwsh.exe"]);
         let r = find_pwsh("C:\\Windows;;\"C:\\bin\"", &[PF.into()], &f);
-        assert_eq!(r.as_deref(), Some("C:\\Program Files\\PowerShell\\7\\pwsh.exe"));
+        assert_eq!(
+            r.as_deref(),
+            Some("C:\\Program Files\\PowerShell\\7\\pwsh.exe")
+        );
     }
 
     #[test]
     fn second_program_files_and_quoted_path() {
-        let f = has(&["C:\\bin\\pwsh.exe", "C:\\Program Files (x86)\\PowerShell\\7\\pwsh.exe"]);
-        assert_eq!(find_pwsh("\"C:\\bin\"", &[], &f).as_deref(), Some("C:\\bin\\pwsh.exe"));
+        let f = has(&[
+            "C:\\bin\\pwsh.exe",
+            "C:\\Program Files (x86)\\PowerShell\\7\\pwsh.exe",
+        ]);
+        assert_eq!(
+            find_pwsh("\"C:\\bin\"", &[], &f).as_deref(),
+            Some("C:\\bin\\pwsh.exe")
+        );
         let r = find_pwsh("", &[PF.into(), "C:\\Program Files (x86)".into()], &f);
-        assert_eq!(r.as_deref(), Some("C:\\Program Files (x86)\\PowerShell\\7\\pwsh.exe"));
+        assert_eq!(
+            r.as_deref(),
+            Some("C:\\Program Files (x86)\\PowerShell\\7\\pwsh.exe")
+        );
     }
 
     #[test]

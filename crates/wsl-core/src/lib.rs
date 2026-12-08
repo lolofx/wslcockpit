@@ -34,7 +34,6 @@ pub use git::{
     STATUS_ARGS,
 };
 pub use ini::Ini;
-pub use shell::{find_pwsh, resolve_shell, ShellPref};
 pub use monitor::{cpu_percent, parse_df, parse_vm_sample, VmSample, VM_SCRIPT};
 pub use online::{custom_install_supported, install_args, parse_online, OnlineDistro};
 pub use ops::{
@@ -44,4 +43,5 @@ pub use ops::{
 pub use parse_list::{parse_list, DistroEntry, DistroState};
 pub use parse_lxss::{parse_lxss, vhdx_path, LxssEntry};
 pub use parse_version::parse_wsl_version;
+pub use shell::{find_pwsh, resolve_shell, ShellPref};
 pub use version_check::{is_newer, parse_semver};
