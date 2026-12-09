@@ -42,14 +42,22 @@
   "terminal": {
     "settings": "Settings",
     "restart": "Restart",
-    "type": "Type",
-    "modeWsl": "WSL shell",
     "modeDistro": "PowerShell, distro disk",
     "modeProfile": "PowerShell, user folder",
     "linuxDir": "Linux folder",
     "startDir": "Start folder",
     "none": "none",
     "hint": "Ctrl+click on an http(s) address opens it in the browser. Remembered current folder: {{last}}. Changes apply on the next \"Restart\".",
-    "ended": "Process ended."
+    "ended": "Process ended.",
+    "shell": "Shell",
+    "shellWsl": "WSL (Linux shell)",
+    "shellPs": "PowerShell",
+    "location": "PowerShell in",
+    "distro": "Distribution",
+    "winDir": "Windows folder",
+    "winDirHint": "empty = user folder",
+    "command": "Start command",
+    "commandWarn": "The command is stored as plain text in layouts.json: no password or key.",
+    "title": "Title"
   }
 }

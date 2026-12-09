@@ -42,14 +42,22 @@
   "terminal": {
     "settings": "Réglages",
     "restart": "Relancer",
-    "type": "Type",
-    "modeWsl": "Shell WSL",
     "modeDistro": "PowerShell, disque de la distro",
     "modeProfile": "PowerShell, dossier utilisateur",
     "linuxDir": "Dossier Linux",
     "startDir": "Dossier de départ",
     "none": "aucun",
     "hint": "Ctrl+clic sur une adresse http(s) l’ouvre dans le navigateur. Dossier courant retenu : {{last}}. Les changements s’appliquent au prochain « Relancer ».",
-    "ended": "Processus terminé."
+    "ended": "Processus terminé.",
+    "shell": "Shell",
+    "shellWsl": "WSL (shell Linux)",
+    "shellPs": "PowerShell",
+    "location": "PowerShell dans",
+    "distro": "Distribution",
+    "winDir": "Dossier Windows",
+    "winDirHint": "vide = dossier utilisateur",
+    "command": "Commande de départ",
+    "commandWarn": "La commande est écrite en clair dans layouts.json : ni mot de passe ni clé.",
+    "title": "Titre"
   }
 }

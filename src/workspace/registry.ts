@@ -31,11 +31,7 @@ export const registry: BlockDef[] = [
     icon: 'terminal',
     get label() { return t('workspace.type.terminal') },
     component: TerminalBlock,
-    presets: [
-      { get label() { return t('workspace.title.wsl') }, props: { kind: 'wsl' } },
-      { get label() { return t('workspace.preset.psDistro') }, props: { kind: 'powershell', start: 'distro', path: '/home' } },
-      { get label() { return t('workspace.preset.psProfile') }, props: { kind: 'powershell', start: 'profile' } },
-    ],
+    presets: [{ get label() { return t('workspace.type.terminal') }, props: { kind: 'wsl' } }],
   },
 ]
 
