@@ -5,7 +5,8 @@
     "log": "Journal",
     "project": "Projet",
     "markdown": "Aperçu Markdown",
-    "terminal": "Terminal"
+    "terminal": "Terminal",
+    "commands": "Commandes"
   },
   "preset": {
     "project": "Projet : git et fichiers",
