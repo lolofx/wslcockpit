@@ -59,5 +59,19 @@
     "command": "Start command",
     "commandWarn": "The command is stored as plain text in layouts.json: no password or key.",
     "title": "Title"
+  },
+  "commands": {
+    "new": "New command",
+    "distro": "Distribution for new terminals",
+    "sendTo": "Where to run",
+    "newTerminal": "New terminal",
+    "sendIn": "Send to: {{title}}",
+    "sendHint": "Types the command in the chosen terminal",
+    "runHint": "Opens a terminal that runs the command",
+    "global": "global",
+    "none": "No saved command.",
+    "commands": "Commands (one per line)",
+    "help": "Several lines are typed one after the other in the same terminal (e.g. ssh server, then docker exec…). Stored as plain text: no password or key.",
+    "thisProject": "Only for this project (otherwise available everywhere)"
   }
 }

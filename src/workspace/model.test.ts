@@ -300,3 +300,26 @@ test('police du terminal : choix utilisateur en premier, polices Nerd Font, repl
   const c = terminalFontFamily("  My 'Font'  ")
   assert.ok(c.startsWith("'My Font', 'CaskaydiaCove"))
 })
+
+import { commandLines, isSequence, launchProps as _lp, availableIn as _av } from '../launchers/model.ts'
+test('commandes enregistrées : une ligne = launch, plusieurs = script tapé à la suite', () => {
+  assert.deepEqual(commandLines(' ssh srv \r\n\n docker exec -it app bash\n'), ['ssh srv', 'docker exec -it app bash'])
+  assert.equal(isSequence('ssh srv'), false)
+  assert.equal(isSequence('ssh srv\nls'), true)
+  const one = _lp({ id: 'a', name: 'S', target: 'wsl', command: 'ssh srv' }, 'Debian')
+  assert.equal(one.launch, 'ssh srv')
+  assert.equal(one.script, undefined)
+  const seq = _lp({ id: 'a', name: 'S', target: 'wsl', command: 'ssh srv\nls' }, 'Debian')
+  assert.deepEqual(seq.script, ['ssh srv', 'ls'])
+  assert.equal(seq.launch, undefined)
+  const win = _lp({ id: 'a', name: 'S', target: 'windows', command: 'a\nb' }, '')
+  assert.deepEqual(win.script, ['a', 'b'])
+})
+test('commandes par projet : visibles seulement dans leur projet', () => {
+  const g = { id: 'g', name: 'g', target: 'windows' as const, command: 'x' }
+  const p = { ...g, id: 'p', project: 'view:1' }
+  assert.equal(_av(g, null, 'view:1'), true)
+  assert.equal(_av(p, null, 'view:1'), true)
+  assert.equal(_av(p, null, 'view:2'), false)
+  assert.equal(_av(p, 'Debian'), false)
+})

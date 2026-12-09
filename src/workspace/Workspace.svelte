@@ -12,7 +12,7 @@
   import { app, display } from '../state/app.svelte'
   import Icon from '../icons/Icon.svelte'
   import { launchers } from '../state/launchers.svelte'
-  import { availableIn, launchProps } from '../launchers/model'
+  import { availableIn, launchProps, type Launcher } from '../launchers/model'
   import { layouts, layoutFor, setLayout, saveAsPreset, removePreset, presetLayout } from '../state/layouts.svelte'
   import { promptText, confirmAction } from '../ui/feedback.svelte'
   import Menu from '../ui/Menu.svelte'
@@ -193,7 +193,7 @@
   }
   // Un bloc a besoin d'une distro, sauf PowerShell sur le profil Windows.
   const needsDistro = (type: string, props: Record<string, unknown>) =>
-    type !== 'project' && type !== 'markdown' && !(type === 'terminal' && props.kind === 'powershell' && props.start === 'profile')
+    type !== 'project' && type !== 'markdown' && type !== 'commands' && !(type === 'terminal' && props.kind === 'powershell' && props.start === 'profile')
   const baseTitle = (type: string, props: Record<string, unknown>) => {
     if (type !== 'terminal') return def(type)?.label ?? type
     if (typeof props.title === 'string' && props.title) return props.title
@@ -206,16 +206,22 @@
   }
 
   // Lanceurs : un terminal qui exécute la commande, dans le dossier du projet de l'affichage s'il y en a un.
+  function runLauncher(l: Launcher, tg: string) {
+    layout = addBlock(layout, makeBlock('terminal', launchProps(l, tg, projectRoot)))
+  }
   const launcherItems = $derived<MenuItem[]>(
     launchers.doc.launchers
-      .filter((l) => availableIn(l, inView ? null : distro))
+      .filter((l) => availableIn(l, inView ? null : distro, space))
       .flatMap((l) => {
         const targets = l.target === 'windows' ? [''] : l.distro ? [l.distro] : inView ? app.distros.map((x) => x.name) : [distro]
         return targets.map((tg) => ({
           label: `▶ ${l.name}${l.target === 'wsl' && !l.distro && inView ? ' · ' + display(tg) : ''}`,
-          onselect: () => (layout = addBlock(layout, makeBlock('terminal', launchProps(l, tg, projectRoot)))),
+          onselect: () => runLauncher(l, tg),
         }))
       }),
+  )
+  const openTerminals = $derived(
+    layout.stacks.flatMap((s) => s.blocks).filter((b) => b.type === 'terminal').map((b) => ({ id: b.id, title: titleOf(b.type, b.props) })),
   )
   const addItems = $derived<MenuItem[]>([...launcherItems, ...registry.flatMap((d) =>
       d.presets.flatMap((p, i) =>
@@ -301,7 +307,7 @@
               {#if needsDistro(b.type, b.props) && app.loaded && !app.distros.some((x) => x.name === blockDistro(b, distro))}
                 <p class="pad">{t('workspace.block.distroMissing', { name: blockDistro(b, distro) || '?' })}</p>
               {:else}
-              <C distro={blockDistro(b, distro)} root={projectRoot} open={openBlock} block={b} update={(p) => (layout = setBlockProps(layout, b.id, p))} />
+              <C distro={blockDistro(b, distro)} root={projectRoot} open={openBlock} run={(l, d) => runLauncher(l, d ?? blockDistro(b, distro))} terminals={openTerminals} project={inView ? space : undefined} block={b} update={(p) => (layout = setBlockProps(layout, b.id, p))} />
               {/if}
             {:else}
               <p class="pad">{t('workspace.block.unknown', { type: b.type })}</p>

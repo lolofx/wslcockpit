@@ -59,5 +59,19 @@
     "command": "Commande de départ",
     "commandWarn": "La commande est écrite en clair dans layouts.json : ni mot de passe ni clé.",
     "title": "Titre"
+  },
+  "commands": {
+    "new": "Nouvelle commande",
+    "distro": "Distribution des nouveaux terminaux",
+    "sendTo": "Où lancer",
+    "newTerminal": "Nouveau terminal",
+    "sendIn": "Envoyer dans : {{title}}",
+    "sendHint": "Tape la commande dans le terminal choisi",
+    "runHint": "Ouvre un terminal qui exécute la commande",
+    "global": "globale",
+    "none": "Aucune commande enregistrée.",
+    "commands": "Commandes (une par ligne)",
+    "help": "Plusieurs lignes : elles sont tapées l'une après l'autre dans le même terminal (ex. ssh serveur, puis docker exec…). Texte enregistré en clair : ni mot de passe ni clé.",
+    "thisProject": "Réservée à ce projet (sinon disponible partout)"
   }
 }

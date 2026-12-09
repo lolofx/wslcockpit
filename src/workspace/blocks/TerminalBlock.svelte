@@ -10,6 +10,7 @@
   import { terminalSpec, terminalFontFamily, parseOsc7, parseOsc9, type TerminalProps } from '../terminals'
   import Button from '../../ui/Button.svelte'
   import { t, bm } from '../../i18n/index.svelte'
+  import { sendLines, waitQuiet } from '../send'
   import { app, display } from '../../state/app.svelte'
 
   let { distro, block, update }: BlockContext = $props()
@@ -25,6 +26,7 @@
   let exited = $state(false)
   let failure = $state('')
   let settings = $state(false)
+  let lastData = Date.now() // dernier octet reçu : sert à attendre le shell avant de taper un script
   let replayEnd = -1 // -1 : rejeu pas encore reçu, les sorties directes sont mises de côté
   let pending: { data: string; end: number }[] = []
 
@@ -39,6 +41,7 @@
 
   function direct(m: { data: string; end: number }) {
     if (m.end <= replayEnd) return // déjà inclus dans le rejeu
+    lastData = Date.now()
     term.write(bytes(m.data))
   }
 
@@ -57,6 +60,13 @@
       pending.forEach(direct)
       pending = []
       exited = !o.alive
+      // Commande à plusieurs lignes : tapée une seule fois, dans une session neuve.
+      const script = (block.props as { script?: string[] }).script
+      if (script?.length && !o.replay && o.alive) {
+        update({ script: undefined })
+        lastData = Date.now()
+        void sendLines(id, script, waitQuiet(() => lastData))
+      }
     } catch (e) {
       failure = String(e)
       replayEnd = 0
