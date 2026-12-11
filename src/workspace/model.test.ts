@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { parseDoc, savePreset, applyPreset, deletePreset, emptyDoc, defaultLayout, moveBlock, resizeAt, removeBlock, addBlock, makeBlock, parseLayout, findBlock, MAX_STACKS, newStackSlot, undockTo } from './model.ts'
+import { parseDoc, savePreset, applyPreset, deletePreset, emptyDoc, defaultLayout, moveBlock, resizeAt, removeBlock, addBlock, makeBlock, parseLayout, findBlock, MAX_STACKS, newStackSlot, undockTo, summarizeBlocks, emptyLayout } from './model.ts'
 import { terminalSpec, wslUncPath, psQuote, psEncode, parseOsc7, parseOsc9, OSC7_PROMPT_COMMAND, PS_TRACK } from './terminals.ts'
 const decodePs = (b64: string) => Buffer.from(b64, 'base64').toString('utf16le')
 
@@ -322,4 +322,16 @@ test('commandes par projet : visibles seulement dans leur projet', () => {
   assert.equal(_av(p, null, 'view:1'), true)
   assert.equal(_av(p, null, 'view:2'), false)
   assert.equal(_av(p, 'Debian'), false)
+})
+
+test('résumé des blocs : terminaux par shell, autres par type, blocs en attente inclus', () => {
+  let l = emptyLayout()
+  l = addBlock(l, makeBlock('terminal', { kind: 'wsl' }))
+  l = addBlock(l, makeBlock('terminal', { kind: 'powershell', start: 'profile' }))
+  l = addBlock(l, makeBlock('terminal', { kind: 'powershell', start: 'distro' }))
+  l = addBlock(l, makeBlock('commands', {}))
+  assert.deepEqual(summarizeBlocks(l).sort((a, b) => a.key.localeCompare(b.key)), [
+    { key: 'commands', count: 1 }, { key: 'terminal:powershell', count: 2 }, { key: 'terminal:wsl', count: 1 },
+  ])
+  assert.deepEqual(summarizeBlocks(emptyLayout()), [])
 })

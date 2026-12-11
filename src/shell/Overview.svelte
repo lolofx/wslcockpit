@@ -8,7 +8,12 @@
   import Icon from '../icons/Icon.svelte'
   import { distroIcon } from '../state/icons.svelte'
 
-  let { open }: { open: (name: string) => void } = $props()
+  import { layouts, layoutFor } from '../state/layouts.svelte'
+  import { viewKey, summarizeBlocks } from '../workspace/model'
+
+  let { open, openView }: { open: (name: string) => void; openView: (id: string) => void } = $props()
+  const SUMMARY: Record<string, string> = { 'terminal:wsl': 'terminalWsl', 'terminal:powershell': 'terminalPs' }
+  const summary = (id: string) => summarizeBlocks(layoutFor(viewKey(id))).map((e) => t(`shell.overview.summary.${SUMMARY[e.key] ?? e.key}`, { count: e.count })).join(' · ')
 </script>
 
 {#if !app.loaded}
@@ -17,6 +22,7 @@
   <p class="dim">{t('shell.overview.empty')}</p>
   <Button variant="primary" onclick={() => (app.ops = { mode: 'create', source: '' })}>{t('shell.overview.create')}</Button>
 {:else}
+  {#if layouts.doc.views.length}<h2>{t('shell.overview.distros')}</h2>{/if}
   <div class="grid">
     {#each app.distros as d (d.name)}
       {@const running = d.state === 'running'}
@@ -48,7 +54,23 @@
   </div>
 {/if}
 
+{#if app.loaded && layouts.doc.views.length}
+  <h2>{t('shell.overview.views')}</h2>
+  <div class="grid">
+    {#each layouts.doc.views as v (v.id)}
+      <article class="card">
+        <button class="name" onclick={() => openView(v.id)} title={t('shell.overview.openView')}>
+          <Icon spec={v.icon ?? null} label={v.name} size={26} />
+          <strong>{v.name}</strong>
+        </button>
+        <div class="meta dim">{summary(v.id) || t('shell.overview.viewEmpty')}</div>
+      </article>
+    {/each}
+  </div>
+{/if}
+
 <style>
+  h2 { margin: var(--sp-4) 0 var(--sp-2); font-size: var(--fs-md, 1rem); color: var(--text-dim); }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: var(--sp-3); }
   .card { display: grid; gap: var(--sp-2); padding: var(--sp-4); background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius-lg); transition: border-color var(--dur), box-shadow var(--dur), transform var(--dur) var(--ease); }
   .card:hover { border-color: var(--accent); box-shadow: var(--shadow); transform: translateY(-1px); }
