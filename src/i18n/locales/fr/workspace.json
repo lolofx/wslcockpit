@@ -11,7 +11,9 @@
   "preset": {
     "project": "Projet : git et fichiers",
     "psDistro": "PowerShell sur le disque de la distro",
-    "psProfile": "PowerShell dossier utilisateur Windows"
+    "psProfile": "PowerShell dossier utilisateur Windows",
+    "terminalWsl": "Terminal WSL",
+    "terminalPs": "Terminal PowerShell"
   },
   "title": {
     "wsl": "Terminal WSL",
@@ -41,7 +43,8 @@
     "close": "✕ Fermer",
     "menu": "Menu du bloc",
     "distroMissing": "Distribution « {{name}} » absente.",
-    "unknown": "Bloc inconnu « {{type}} »."
+    "unknown": "Bloc inconnu « {{type}} ».",
+    "distro": "Distribution"
   },
   "add": {
     "label": "Ajouter un bloc",

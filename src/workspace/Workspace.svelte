@@ -184,7 +184,9 @@
 
   function addPreset(type: string, i: number, onDistro?: string) {
     const p = def(type)?.presets[i]
-    if (p) layout = addBlock(layout, makeBlock(type, { ...p.props, ...(onDistro ? { distro: onDistro } : {}) }))
+    // Dans un affichage, un seul bloc par outil : la distro (si besoin) se choisit dans le bandeau du bloc.
+    const d = onDistro ?? (inView && p && needsDistro(type, p.props) ? app.distros[0]?.name : undefined)
+    if (p) layout = addBlock(layout, makeBlock(type, { ...p.props, ...(d ? { distro: d } : {}) }))
   }
   // Un bloc en ouvre un autre (ex. fichier .md du bloc Projet) : on réutilise un bloc du même type s'il existe.
   function openBlock(type: string, props: Record<string, unknown>) {
@@ -224,11 +226,7 @@
     layout.stacks.flatMap((s) => s.blocks).filter((b) => b.type === 'terminal').map((b) => ({ id: b.id, title: titleOf(b.type, b.props) })),
   )
   const addItems = $derived<MenuItem[]>([...launcherItems, ...registry.flatMap((d) =>
-      d.presets.flatMap((p, i) =>
-        !inView || !needsDistro(d.type, p.props)
-          ? [{ label: p.label, onselect: () => addPreset(d.type, i) }]
-          : app.distros.map((x) => ({ label: `${p.label} · ${display(x.name)}`, onselect: () => addPreset(d.type, i, x.name) })),
-      ),
+      d.presets.map((p, i) => ({ label: p.label, onselect: () => addPreset(d.type, i) })),
     )])
 
   const layoutItems = $derived<MenuItem[]>([
@@ -298,7 +296,14 @@
         {@const d = def(b.type)}
         <article class="block" data-block class:dragging={drag?.id === b.id} style:flex="{b.size} 1 0">
           <header role="toolbar" tabindex="-1" onpointerdown={(e) => startDrag(e, b.id)}>
-            <span class="t">{titleOf(b.type, b.props)}</span>
+            <span class="t">{inView && needsDistro(b.type, b.props) ? baseTitle(b.type, b.props) : titleOf(b.type, b.props)}</span>
+            {#if inView && needsDistro(b.type, b.props)}
+              <select class="dsel" aria-label={t('workspace.block.distro')} value={blockDistro(b, distro)} onpointerdown={(e) => e.stopPropagation()}
+                onchange={(e) => (layout = setBlockProps(layout, b.id, { distro: e.currentTarget.value, last: undefined }))}>
+                {#if !app.distros.some((x) => x.name === blockDistro(b, distro))}<option value={blockDistro(b, distro)}>{blockDistro(b, distro) || '?'}</option>{/if}
+                {#each app.distros as x (x.name)}<option value={x.name}>{display(x.name)}</option>{/each}
+              </select>
+            {/if}
             <Menu items={blockMenu(b)} label={t('workspace.block.menu')} />
           </header>
           <div class="body">
@@ -376,4 +381,5 @@
     .block { flex: none !important; min-height: 14rem; }
     .split.v { display: none; }
   }
+  .dsel { font: inherit; font-size: var(--fs-sm); max-width: 11rem; margin-left: auto; padding: 0 var(--sp-1); }
 </style>
