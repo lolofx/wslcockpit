@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { isBlinkModeOnly } from '../cursor'
   import { onMount } from 'svelte'
   import { invoke } from '@tauri-apps/api/core'
   import { listen } from '@tauri-apps/api/event'
@@ -80,6 +81,7 @@
     // URL affichées par un outil (ex. aspire run) : Ctrl+clic ouvre le navigateur du système.
     term.loadAddon(new WebLinksAddon((e, url) => { if (e.ctrlKey || e.metaKey) void invoke('open_external', { url }).catch((x) => (failure = String(x))) }))
     term.open(host)
+    for (const final of ['h', 'l']) term.parser.registerCsiHandler({ prefix: '?', final }, (params) => isBlinkModeOnly(params))
     // Dossier courant annoncé par le shell : retenu dans la disposition pour la prochaine ouverture de l'appli.
     const remember = (dir: string | null) => { if (dir && dir !== (block.props as { last?: string }).last) update({ last: dir }) }
     term.parser.registerOscHandler(7, (d) => { remember(parseOsc7(d)); return true })
