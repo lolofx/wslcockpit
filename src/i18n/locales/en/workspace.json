@@ -11,7 +11,9 @@
   "preset": {
     "project": "Project: git and files",
     "psDistro": "PowerShell on the distro disk",
-    "psProfile": "PowerShell in the Windows user folder"
+    "psProfile": "PowerShell in the Windows user folder",
+    "terminalWsl": "WSL terminal",
+    "terminalPs": "PowerShell terminal"
   },
   "title": {
     "wsl": "WSL terminal",
@@ -41,7 +43,8 @@
     "close": "✕ Close",
     "menu": "Block menu",
     "distroMissing": "Distribution \"{{name}}\" not found.",
-    "unknown": "Unknown block \"{{type}}\"."
+    "unknown": "Unknown block \"{{type}}\".",
+    "distro": "Distribution"
   },
   "add": {
     "label": "Add a block",
