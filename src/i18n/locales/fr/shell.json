@@ -53,7 +53,45 @@
     "default": "défaut",
     "disk": "Disque {{used}} / {{total}}",
     "stop": "Arrêter",
-    "start": "Démarrer"
+    "start": "Démarrer",
+    "distros": "Distributions",
+    "views": "Projets",
+    "viewEmpty": "Aucun bloc",
+    "openView": "Ouvrir le projet",
+    "summary": {
+      "state": {
+        "one": "{{count}} état",
+        "other": "{{count}} états"
+      },
+      "config": {
+        "one": "{{count}} configuration",
+        "other": "{{count}} configurations"
+      },
+      "log": {
+        "one": "{{count}} journal",
+        "other": "{{count}} journaux"
+      },
+      "project": {
+        "one": "{{count}} bloc projet",
+        "other": "{{count}} blocs projet"
+      },
+      "markdown": {
+        "one": "{{count}} aperçu Markdown",
+        "other": "{{count}} aperçus Markdown"
+      },
+      "commands": {
+        "one": "{{count}} bloc commandes",
+        "other": "{{count}} blocs commandes"
+      },
+      "terminalWsl": {
+        "one": "{{count}} terminal WSL",
+        "other": "{{count}} terminaux WSL"
+      },
+      "terminalPs": {
+        "one": "{{count}} terminal PowerShell",
+        "other": "{{count}} terminaux PowerShell"
+      }
+    }
   },
   "palette": {
     "title": "Palette de commandes",

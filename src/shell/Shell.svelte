@@ -134,7 +134,7 @@
 
     <section class="content">
       {#if view === 'overview'}
-        <div class="scroll"><Overview open={go} /></div>
+        <div class="scroll"><Overview open={go} openView={(id) => go(`view:${id}`)} /></div>
       {:else if view === 'settings'}
         <div class="scroll"><ConfigPanel distros={app.distros.map((d) => d.name)} onclose={() => go('overview')} /><LaunchersPanel /></div>
       {:else if current}
