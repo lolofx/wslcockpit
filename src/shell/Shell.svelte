@@ -81,10 +81,11 @@
           <span class="lb">{v.name}</span>
         </button>
       {/each}
-      <button class="item" title={t('shell.nav.newView')} aria-label={t('shell.nav.newView')} onclick={() => void newView(go)}>
-        <span class="ic plus">+</span><span class="lb">{t('shell.nav.newView')}</span>
-      </button>
     </div>
+    <div class="fill"></div>
+    <button class="item" title={t('shell.nav.newView')} aria-label={t('shell.nav.newView')} onclick={() => void newView(go)}>
+      <span class="ic plus">+</span><span class="lb">{t('shell.nav.newView')}</span>
+    </button>
     <button class="item" class:on={view === 'settings'} title={t('shell.nav.settings')} onclick={() => go('settings')}>
       <span class="ic g">⚙</span><span class="lb">{t('shell.nav.settings')}</span>
     </button>
@@ -171,8 +172,9 @@
   .shell { display: flex; flex-direction: column; height: 100vh; min-width: 0; }
   .body { flex: 1; min-height: 0; display: flex; }
   .rail { flex: none; width: 4.4rem; box-sizing: border-box; display: flex; flex-direction: column; gap: var(--sp-1); padding: var(--sp-2); margin: 2px 0 2px 2px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
-  .list { flex: 1; display: flex; flex-direction: column; gap: var(--sp-1); overflow-y: auto; overflow-x: hidden; }
-  .list.views { flex: none; max-height: 40%; }
+  .list { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; gap: var(--sp-1); overflow-y: auto; overflow-x: hidden; }
+  .list.views { flex: 0 1 auto; }
+  .fill { flex: 1 1 0; min-height: 0; }
   .plus { font-size: 1.6rem; color: var(--text-dim); }
   .sep { height: 1px; background: var(--border); margin: var(--sp-1) 0; }
   .item { display: flex; align-items: center; justify-content: center; gap: var(--sp-3); border: 1px solid transparent; border-radius: var(--radius); background: none; color: var(--text); padding: var(--sp-1); cursor: pointer; font: inherit; text-align: left; transition: background var(--dur), border-color var(--dur), color var(--dur); }
