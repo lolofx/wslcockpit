@@ -1,3 +1,8 @@
+<script lang="ts" module>
+  // Boîtes ouvertes, de la plus ancienne à la plus récente : la dernière ouverte passe au-dessus (même si elle est montée plus tôt dans le DOM).
+  let opened = 0
+</script>
+
 <script lang="ts">
   import type { Snippet } from 'svelte'
   import { onMount } from 'svelte'
@@ -12,12 +17,14 @@
 
   let el: HTMLDivElement
   let previous: Element | null = null
+  let layer = $state(100)
 
   onMount(() => {
+    layer = 100 + ++opened
     previous = document.activeElement
     const first = el.querySelector<HTMLElement>('input, select, textarea') ?? el.querySelector<HTMLElement>('button')
     first?.focus()
-    return () => (previous as HTMLElement | null)?.focus?.()
+    return () => { opened--; (previous as HTMLElement | null)?.focus?.() }
   })
 
   // Échap ferme ; Tab reste dans la boîte.
@@ -32,7 +39,7 @@
   }
 </script>
 
-<div class="overlay" role="presentation" onmousedown={(e) => e.target === e.currentTarget && onclose()}>
+<div class="overlay" role="presentation" style:z-index={layer} onmousedown={(e) => e.target === e.currentTarget && onclose()}>
   <div class="dialog" role="dialog" aria-modal="true" aria-label={title} tabindex="-1" bind:this={el} onkeydown={key} style:width="min({width}px, 100%)">
     <h2>{title}</h2>
     <div class="body">{@render children()}</div>
