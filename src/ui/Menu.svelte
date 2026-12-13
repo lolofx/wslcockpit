@@ -23,6 +23,11 @@
     if (top + r.height > innerHeight - m) top = Math.max(m, t.top - 4 - r.height)
     pos = { left, top }
   }
+  // Déplace le popover sous <body> : un ancêtre avec transform (carte survolée) rend `fixed` relatif à lui.
+  function portal(node: HTMLElement) {
+    document.body.appendChild(node)
+    return { destroy() { node.remove() } }
+  }
   function toggle() {
     open = !open
     if (open) queueMicrotask(() => { place(); focusItem(0) })
@@ -39,14 +44,14 @@
   function choose(it: MenuItem) { open = false; it.onselect() }
 </script>
 
-<svelte:window onresize={() => open && (open = false)} onpointerdown={(e) => open && !root.contains(e.target as Node) && (open = false)} />
+<svelte:window onresize={() => open && (open = false)} onpointerdown={(e) => open && !root.contains(e.target as Node) && !list?.contains(e.target as Node) && (open = false)} />
 
 <div class="menu" bind:this={root} onkeydown={key} role="presentation">
   <button class="trigger" aria-haspopup="menu" aria-expanded={open} aria-label={label ?? t('ui.actions')} onclick={toggle}>
     {#if trigger}{@render trigger()}{:else}⋯{/if}
   </button>
   {#if open}
-    <div class="pop" role="menu" bind:this={list} style="left:{pos.left}px;top:{pos.top}px">
+    <div class="pop" role="menu" bind:this={list} use:portal onkeydown={key} style="left:{pos.left}px;top:{pos.top}px">
       {#each items as it}
         <button role="menuitem" class:danger={it.danger} disabled={it.disabled} onclick={() => choose(it)}>{it.label}</button>
       {/each}
