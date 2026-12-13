@@ -136,6 +136,81 @@ fn allowed_program(p: &str) -> bool {
     )
 }
 
+/// pwsh.exe (PowerShell 7) : PATH puis `<Program Files>\\PowerShell\\7`.
+fn detect_pwsh() -> Option<String> {
+    let path = std::env::var("PATH").unwrap_or_default();
+    let pf: Vec<String> = ["ProgramFiles", "ProgramW6432", "ProgramFiles(x86)"]
+        .iter()
+        .filter_map(|k| std::env::var(k).ok())
+        .collect();
+    wsl_core::find_pwsh(&path, &pf, &|p| std::path::Path::new(p).is_file())
+}
+
+fn shell_pref() -> wsl_core::ShellPref {
+    wsl_core::ShellPref::parse(
+        settings::load_file("app.json")
+            .get("powershell")
+            .map(String::as_str)
+            .unwrap_or(""),
+    )
+}
+
+#[derive(Serialize)]
+struct ShellInfo {
+    /// auto | pwsh | windows
+    setting: String,
+    /// Chemin de pwsh.exe si trouvé.
+    pwsh: Option<String>,
+    /// Programme réellement lancé dans les terminaux PowerShell.
+    effective: String,
+    /// Police des terminaux choisie (vide = liste par défaut avec polices Nerd Font).
+    font: String,
+}
+
+fn shell_info_now() -> ShellInfo {
+    let pref = shell_pref();
+    let pwsh = detect_pwsh();
+    ShellInfo {
+        setting: pref.as_str().into(),
+        effective: wsl_core::resolve_shell(pref, pwsh.as_deref()),
+        font: settings::load_file("app.json")
+            .get("terminal_font")
+            .cloned()
+            .unwrap_or_default(),
+        pwsh,
+    }
+}
+
+#[tauri::command]
+fn shell_info() -> ShellInfo {
+    shell_info_now()
+}
+
+#[tauri::command]
+fn shell_set(setting: String) -> Result<ShellInfo, String> {
+    if !matches!(setting.as_str(), "auto" | "pwsh" | "windows") {
+        return Err(format!("réglage inconnu : {setting}"));
+    }
+    let mut a = settings::load_file("app.json");
+    a.insert("powershell".into(), setting);
+    settings::save_file("app.json", &a)?;
+    Ok(shell_info_now())
+}
+
+/// Police des terminaux (vide = défaut). Enregistrée dans app.json.
+#[tauri::command]
+fn terminal_font_set(font: String) -> Result<ShellInfo, String> {
+    let font = font.trim().replace(['\'', '"', ';', '{', '}', '\\'], "");
+    let mut a = settings::load_file("app.json");
+    if font.is_empty() {
+        a.remove("terminal_font");
+    } else {
+        a.insert("terminal_font".into(), font);
+    }
+    settings::save_file("app.json", &a)?;
+    Ok(shell_info_now())
+}
+
 /// Variables que le front peut injecter : le suivi du dossier courant (OSC 7) et la commande d'un lanceur.
 fn allowed_env(name: &str) -> bool {
     matches!(name, "PROMPT_COMMAND" | "WSLC_CMD")
@@ -157,6 +232,12 @@ fn pty_open(
     if !allowed_program(&program) {
         return Err(format!("Programme non autorisé : {program}"));
     }
+    // Le front demande « powershell.exe » : le programme réel suit le réglage (pwsh 7 ou 5.1).
+    let program = if program.eq_ignore_ascii_case("powershell.exe") {
+        shell_info_now().effective
+    } else {
+        program
+    };
     let env = env.unwrap_or_default();
     if let Some((k, _)) = env.iter().find(|(k, _)| !allowed_env(k)) {
         return Err(format!("Variable non autorisée : {k}"));
@@ -770,6 +851,9 @@ fn main() {
             terminal,
             shutdown,
             pty_open,
+            shell_info,
+            shell_set,
+            terminal_font_set,
             pty_write,
             pty_resize,
             pty_close,

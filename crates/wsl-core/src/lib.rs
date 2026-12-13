@@ -14,6 +14,7 @@ pub mod ops;
 pub mod parse_list;
 pub mod parse_lxss;
 pub mod parse_version;
+pub mod shell;
 pub mod version_check;
 
 pub use config_edit::{apply_values, read_values, DISTRO_FIELDS, GLOBAL_FIELDS};
@@ -42,4 +43,5 @@ pub use ops::{
 pub use parse_list::{parse_list, DistroEntry, DistroState};
 pub use parse_lxss::{parse_lxss, vhdx_path, LxssEntry};
 pub use parse_version::parse_wsl_version;
+pub use shell::{find_pwsh, resolve_shell, ShellPref};
 pub use version_check::{is_newer, parse_semver};
