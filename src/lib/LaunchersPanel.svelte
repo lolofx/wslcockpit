@@ -107,7 +107,7 @@
           </select>
         </label>
       {/if}
-      <label>{t('launchers.form.command')} <input bind:value={edit.command} placeholder="claude" /></label>
+      <label>{t('launchers.form.command')} <textarea rows="3" bind:value={edit.command} placeholder="claude"></textarea></label>
       <label>{t('launchers.form.cwd')} <input value={edit.cwd ?? ''} onchange={(e) => (edit = { ...edit!, cwd: e.currentTarget.value || undefined })} placeholder={t('launchers.form.cwdPlaceholder')} /></label>
       <div class="ic"><Icon spec={edit.icon} label={edit.name || '?'} size={28} /><Button onclick={() => void chooseIcon()}>{t('launchers.icon.button')}</Button></div>
     </div>

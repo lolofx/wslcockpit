@@ -10,12 +10,15 @@
   import { terminalSpec, terminalFontFamily, parseOsc7, parseOsc9, type TerminalProps } from '../terminals'
   import Button from '../../ui/Button.svelte'
   import { t, bm } from '../../i18n/index.svelte'
+  import { sendLines, waitQuiet } from '../send'
+  import { app, display } from '../../state/app.svelte'
 
   let { distro, block, update }: BlockContext = $props()
   const id = block.id // la session vit côté Rust sous cet identifiant, indépendamment de l'affichage
   const p = $derived(block.props as unknown as TerminalProps)
   const spec = $derived(terminalSpec(distro, p, t('workspace.title.profileSuffix')))
-  const mode = $derived(p.kind === 'wsl' ? 'wsl' : p.start === 'profile' ? 'profile' : 'distro')
+  const profile = $derived(p.kind === 'powershell' && p.start === 'profile')
+  const needsDistro = $derived(!profile)
 
   let host: HTMLDivElement
   let term: Terminal
@@ -23,6 +26,7 @@
   let exited = $state(false)
   let failure = $state('')
   let settings = $state(false)
+  let lastData = Date.now() // dernier octet reçu : sert à attendre le shell avant de taper un script
   let replayEnd = -1 // -1 : rejeu pas encore reçu, les sorties directes sont mises de côté
   let pending: { data: string; end: number }[] = []
 
@@ -37,6 +41,7 @@
 
   function direct(m: { data: string; end: number }) {
     if (m.end <= replayEnd) return // déjà inclus dans le rejeu
+    lastData = Date.now()
     term.write(bytes(m.data))
   }
 
@@ -55,6 +60,13 @@
       pending.forEach(direct)
       pending = []
       exited = !o.alive
+      // Commande à plusieurs lignes : tapée une seule fois, dans une session neuve.
+      const script = (block.props as { script?: string[] }).script
+      if (script?.length && !o.replay && o.alive) {
+        update({ script: undefined })
+        lastData = Date.now()
+        void sendLines(id, script, waitQuiet(() => lastData))
+      }
     } catch (e) {
       failure = String(e)
       replayEnd = 0
@@ -65,6 +77,16 @@
     await invoke('pty_close', { id })
     term.reset()
     await start()
+  }
+
+  async function pasteClipboard() {
+    try { const txt = await navigator.clipboard.readText(); if (txt) term.paste(txt) } catch { /* presse-papiers refusé */ }
+  }
+  // Clic droit comme Windows Terminal : copie la sélection, sinon colle.
+  function contextMenu(e: MouseEvent) {
+    e.preventDefault()
+    if (term.hasSelection()) { void navigator.clipboard.writeText(term.getSelection()); term.clearSelection() }
+    else void pasteClipboard()
   }
 
   function fitNow() {
@@ -93,8 +115,9 @@
         void navigator.clipboard.writeText(term.getSelection())
         return false
       }
-      if (k === 'v' && e.shiftKey) {
-        void navigator.clipboard.readText().then((txt) => term.paste(txt))
+      if (k === 'v') {
+        e.preventDefault() // sinon xterm envoie ^V au shell au lieu de coller
+        void pasteClipboard()
         return false
       }
       return true
@@ -131,10 +154,12 @@
     }
   })
 
-  function setMode(m: string) {
-    if (m === 'wsl') update({ kind: 'wsl', start: undefined, last: undefined, launch: undefined, title: undefined })
-    else update({ kind: 'powershell', start: m, last: undefined, launch: undefined, title: undefined, path: p.kind === 'powershell' ? p.path ?? '/home' : '/home' })
+  // Changer de shell garde la commande, le titre et la distro ; le dossier mémorisé est oublié.
+  function setShell(k: string) {
+    if (k === 'wsl') update({ kind: 'wsl', start: undefined, last: undefined })
+    else update({ kind: 'powershell', start: 'profile', last: undefined })
   }
+  const text = (v: string) => (v.trim() ? v : undefined)
 </script>
 
 <div class="term">
@@ -146,27 +171,53 @@
   </div>
   {#if settings}
     <div class="settings">
-      <label>{t('blocks.terminal.type')}
-        <select value={mode} onchange={(e) => setMode(e.currentTarget.value)}>
-          <option value="wsl">{t('blocks.terminal.modeWsl')}</option>
-          <option value="distro">{t('blocks.terminal.modeDistro')}</option>
-          <option value="profile">{t('blocks.terminal.modeProfile')}</option>
+      <label>{t('blocks.terminal.shell')}
+        <select value={p.kind} onchange={(e) => setShell(e.currentTarget.value)}>
+          <option value="wsl">{t('blocks.terminal.shellWsl')}</option>
+          <option value="powershell">{t('blocks.terminal.shellPs')}</option>
         </select>
       </label>
-      {#if mode === 'distro'}
-        <label>{t('blocks.terminal.linuxDir')}
-          <input value={p.kind === 'powershell' ? p.path ?? '/home' : ''} onchange={(e) => update({ path: e.currentTarget.value, last: undefined })} />
-        </label>
-      {:else if mode === 'wsl'}
-        <label>{t('blocks.terminal.startDir')}
-          <input value={p.kind === 'wsl' ? p.cwd ?? '' : ''} placeholder="~" onchange={(e) => update({ cwd: e.currentTarget.value, last: undefined })} />
+      {#if p.kind === 'powershell'}
+        <label>{t('blocks.terminal.location')}
+          <select value={p.start} onchange={(e) => update({ start: e.currentTarget.value, last: undefined })}>
+            <option value="profile">{t('blocks.terminal.modeProfile')}</option>
+            <option value="distro">{t('blocks.terminal.modeDistro')}</option>
+          </select>
         </label>
       {/if}
+      {#if needsDistro}
+        <label>{t('blocks.terminal.distro')}
+          <select value={distro} onchange={(e) => update({ distro: e.currentTarget.value, last: undefined })}>
+            {#if !app.distros.some((x) => x.name === distro)}<option value={distro}>{distro}</option>{/if}
+            {#each app.distros as x (x.name)}<option value={x.name}>{display(x.name)}</option>{/each}
+          </select>
+        </label>
+      {/if}
+      {#if p.kind === 'wsl'}
+        <label>{t('blocks.terminal.startDir')}
+          <input value={p.cwd ?? ''} placeholder="~" onchange={(e) => update({ cwd: text(e.currentTarget.value), last: undefined })} />
+        </label>
+      {:else if p.start === 'distro'}
+        <label>{t('blocks.terminal.linuxDir')}
+          <input value={p.path ?? '/home'} onchange={(e) => update({ path: e.currentTarget.value, last: undefined })} />
+        </label>
+      {:else}
+        <label>{t('blocks.terminal.winDir')}
+          <input value={p.dir ?? ''} placeholder={t('blocks.terminal.winDirHint')} onchange={(e) => update({ dir: text(e.currentTarget.value), last: undefined })} />
+        </label>
+      {/if}
+      <label>{t('blocks.terminal.command')}
+        <input value={p.launch ?? ''} placeholder="ssh serveur" onchange={(e) => update({ launch: text(e.currentTarget.value) })} />
+      </label>
+      <p class="hint">{t('blocks.terminal.commandWarn')}</p>
+      <label>{t('blocks.terminal.title')}
+        <input value={(block.props.title as string | undefined) ?? ''} onchange={(e) => update({ title: text(e.currentTarget.value) })} />
+      </label>
       <p class="hint">{t('blocks.terminal.hint', { last: p.last ?? t('blocks.terminal.none') })}</p>
     </div>
   {/if}
   {#if failure}<div class="fail">{bm(failure)}</div>{/if}
-  <div class="host" bind:this={host} onpointerdown={() => term.focus()} role="presentation"></div>
+  <div class="host" bind:this={host} onpointerdown={() => term.focus()} oncontextmenu={contextMenu} role="presentation"></div>
   {#if exited}
     <div class="ended">{t('blocks.terminal.ended')} <Button onclick={restart}>{t('blocks.terminal.restart')}</Button></div>
   {/if}

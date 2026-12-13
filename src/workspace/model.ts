@@ -307,3 +307,13 @@ export function duplicateView(doc: LayoutsDoc, id: string): { doc: LayoutsDoc; i
 // Distro d'un bloc : la sienne (affichage) ou celle de l'espace qui le contient.
 export const blockDistro = (b: Block, fallback: string): string =>
   typeof b.props.distro === 'string' && b.props.distro ? b.props.distro : fallback
+
+// Résumé du contenu d'une disposition (blocs en attente compris) : clé = outil, `terminal:wsl` / `terminal:powershell` pour les terminaux.
+export function summarizeBlocks(l: Layout): { key: string; count: number }[] {
+  const counts = new Map<string, number>()
+  for (const b of [...l.stacks.flatMap((s) => s.blocks), ...(l.dock ?? [])]) {
+    const key = b.type === 'terminal' ? (b.props.kind === 'powershell' ? 'terminal:powershell' : 'terminal:wsl') : b.type
+    counts.set(key, (counts.get(key) ?? 0) + 1)
+  }
+  return [...counts].map(([key, count]) => ({ key, count }))
+}

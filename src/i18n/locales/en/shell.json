@@ -53,7 +53,45 @@
     "default": "default",
     "disk": "Disk {{used}} / {{total}}",
     "stop": "Stop",
-    "start": "Start"
+    "start": "Start",
+    "distros": "Distributions",
+    "views": "Projects",
+    "viewEmpty": "No blocks",
+    "openView": "Open the project",
+    "summary": {
+      "state": {
+        "one": "{{count}} status",
+        "other": "{{count}} status"
+      },
+      "config": {
+        "one": "{{count}} configuration",
+        "other": "{{count}} configurations"
+      },
+      "log": {
+        "one": "{{count}} log",
+        "other": "{{count}} logs"
+      },
+      "project": {
+        "one": "{{count}} project block",
+        "other": "{{count}} project blocks"
+      },
+      "markdown": {
+        "one": "{{count}} Markdown preview",
+        "other": "{{count}} Markdown previews"
+      },
+      "commands": {
+        "one": "{{count}} commands block",
+        "other": "{{count}} commands blocks"
+      },
+      "terminalWsl": {
+        "one": "{{count}} WSL terminal",
+        "other": "{{count}} WSL terminals"
+      },
+      "terminalPs": {
+        "one": "{{count}} PowerShell terminal",
+        "other": "{{count}} PowerShell terminals"
+      }
+    }
   },
   "palette": {
     "title": "Command palette",

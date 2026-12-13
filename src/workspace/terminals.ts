@@ -5,8 +5,8 @@
 // `last` : dernier dossier courant connu du shell (suivi par OSC 7 / OSC 9;9), repris au relancement de l'appli.
 // Forme native : chemin Linux pour `wsl`, chemin Windows ou UNC pour `powershell`.
 export type TerminalProps =
-  | { kind: 'wsl'; cwd?: string; last?: string; launch?: string }
-  | { kind: 'powershell'; start: 'distro' | 'profile'; path?: string; last?: string; launch?: string; dir?: string }
+  | { kind: 'wsl'; cwd?: string; last?: string; launch?: string; script?: string[] }
+  | { kind: 'powershell'; start: 'distro' | 'profile'; path?: string; last?: string; launch?: string; script?: string[]; dir?: string }
 
 export type TerminalSpec = { program: string; args: string[]; cwd: string | null; label: string; env: [string, string][] }
 
